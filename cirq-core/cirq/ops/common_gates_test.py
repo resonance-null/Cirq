@@ -1473,3 +1473,12 @@ def test_decompose_with_extracted_phases(gate_type: type, exponent: cirq.TParamV
         op = cirq.resolve_parameters(op, resolver)
         decomposed_circuit = cirq.resolve_parameters(decomposed_circuit, resolver)
     np.testing.assert_allclose(cirq.unitary(op), cirq.unitary(decomposed_circuit), atol=1e-10)
+
+
+@pytest.mark.parametrize('num_controls', [1, 2])
+def test_controlled_z_preserves_qutrit_target(num_controls: int) -> None:
+    gate = cirq.ZPowGate(dimension=3).controlled(num_controls)
+    assert cirq.qid_shape(gate) == (2,) * num_controls + (3,)
+    expected = np.ones(3 * 2**num_controls, dtype=complex)
+    expected[-3:] = np.exp(2j * np.pi * np.arange(3) / 3)
+    np.testing.assert_allclose(cirq.unitary(gate), np.diag(expected), atol=1e-12)

@@ -691,6 +691,7 @@ class ZPowGate(eigen_gate.EigenGate):
 
         The conditions for the override to occur are:
 
+        * The target is a qubit.
         * The `global_shift` of the `ZPowGate` is 0.
         * The `control_values` and `control_qid_shape` are compatible with
             the `CZPowGate`:
@@ -728,7 +729,8 @@ class ZPowGate(eigen_gate.EigenGate):
         """
         result = super().controlled(num_controls, control_values, control_qid_shape)
         if (
-            self._global_shift == 0
+            self._dimension == 2
+            and self._global_shift == 0
             and isinstance(result, controlled_gate.ControlledGate)
             and isinstance(result.control_values, cv.ProductOfSums)
             and result.control_values.is_trivial
