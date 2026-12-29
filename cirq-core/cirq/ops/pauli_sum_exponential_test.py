@@ -160,3 +160,17 @@ def test_pauli_sum_exponential_repr(psum_exp) -> None:
 )
 def test_pauli_sum_exponential_formatting(psum_exp, expected_str) -> None:
     assert str(psum_exp) == expected_str
+
+
+@pytest.mark.parametrize(
+    'terms, energies',
+    [
+        (2 * cirq.Z(q1) + cirq.Z(q0), [3, -1, 1, -3]),
+        (cirq.Z(q0) + 2 * cirq.Z(q0) * cirq.Z(q1), [3, -1, -3, 1]),
+    ],
+)
+def test_matrix_uses_shared_qubit_order(terms, energies) -> None:
+    op = cirq.PauliSumExponential(terms, exponent=np.pi / 4)
+    expected = np.diag(np.exp(1j * np.pi / 4 * np.array(energies)))
+    np.testing.assert_allclose(op.matrix(), expected, atol=1e-12)
+    np.testing.assert_allclose(cirq.unitary(op), expected, atol=1e-12)
