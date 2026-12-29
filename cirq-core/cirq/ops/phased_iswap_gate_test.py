@@ -222,3 +222,14 @@ def test_approx_eq() -> None:
     assert cirq.equal_up_to_global_phase(gate1, gate2)
     assert cirq.equal_up_to_global_phase(gate1, gate0)
     assert not cirq.equal_up_to_global_phase(gate1, gate3)
+
+
+def test_resolving_controlled_phased_iswap_preserves_relative_phase() -> None:
+    gate = cirq.PhasedISwapPowGate(exponent=sympy.Symbol('t'), global_shift=0.5)
+    resolved = cirq.resolve_parameters(gate.controlled(), {'t': 1})
+    # On |+00>, the shift multiplies only the enabled branch by i.
+    state = np.zeros(8, dtype=complex)
+    state[[0, 4]] = 1 / np.sqrt(2)
+    expected = state.copy()
+    expected[4] *= 1j
+    np.testing.assert_allclose(cirq.unitary(resolved) @ state, expected, atol=1e-12)
